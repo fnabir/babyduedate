@@ -113,22 +113,40 @@ export const BabySize: React.FC<BabySizeProps> = ({ week }) => {
           )}
         </p>
 
-        <p className="font-display text-muted font-medium text-base">
-          Size Comparison
-        </p>
-        <Image
-          src={iconSrc}
-          alt={data.comparison}
-          className="w-16 h-16"
-          width={64}
-          height={64}
-        />
-        <p
-          className="text-2xl font-semibold font-display"
-          aria-label={`Baby is about the size of a ${data.comparison}`}
-        >
-          {data.comparison}
-        </p>
+        <div className="flex flex-col justify-center items-center">
+          <p className="font-display text-muted font-medium text-base">
+            Size Comparison
+          </p>
+          <Image
+            src={iconSrc}
+            alt={data.comparison}
+            className="w-16 h-16"
+            width={64}
+            height={64}
+          />
+          <p
+            className="text-lg font-semibold font-display flex items-end gap-2"
+            aria-label={`Baby is about the size of a ${data.comparison}`}
+          >
+            {dataPrev && (
+              <span className="hidden sm:block bg-linear-to-r from-muted/50 to-muted bg-clip-text text-transparent">
+                {dataPrev.comparison}
+              </span>
+            )}
+            {dataPrev && (
+              <ChevronRightIcon className="hidden sm:block size-5 text-muted my-1" />
+            )}
+            <span className="text-lg">{data.comparison}</span>
+            {dataNext && (
+              <ChevronRightIcon className="hidden sm:block size-5 text-muted my-1" />
+            )}
+            {dataNext && (
+              <span className="hidden sm:block bg-linear-to-r to-muted/50 from-muted bg-clip-text text-transparent">
+                {dataNext.comparison}
+              </span>
+            )}
+          </p>
+        </div>
       </div>
 
       <p
