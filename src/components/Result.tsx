@@ -192,7 +192,7 @@ const Result = () => {
           </motion.div>
           {calculationResult.week > 3 && calculationResult.week <= 40 && (
             <motion.div layout variants={itemVariants}>
-              <BabySize week={calculationResult.week} />
+              <BabySize week={calculationResult.week} days={calculationResult.daysAfterWeeks} />
             </motion.div>
           )}
 

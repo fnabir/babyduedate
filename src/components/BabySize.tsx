@@ -1,23 +1,25 @@
-import React from "react";
 import Image from "next/image";
 import { babySize } from "@/libs/babySize";
-import { ChevronRightIcon } from "@/libs/icons";
+import { estimateBabySize } from "@/libs/babySizeEstimate";
 
 interface BabySizeProps {
   week: number;
+  days?: number;
 }
 
-export const BabySize: React.FC<BabySizeProps> = ({ week }) => {
+export const BabySize = ({ week, days = 0 }: BabySizeProps) => {
   const data = babySize[week];
   const dataPrev = week > 1 ? babySize[week - 1] : null;
   const dataNext = week < 40 ? babySize[week + 1] : null;
+  const estimate = estimateBabySize(week, days);
+  if (!data || !estimate) return null;
 
-  if (!data) {
-    return null;
-  }
-
-  const slug = data.comparison.toLowerCase().replace(/\s+/g, "-");
-  const iconSrc = `/icons/${slug}.png`;
+  const iconSrc = `/icons/${data.comparison.toLowerCase().replace(/\s+/g, "-")}.png`;
+  const rows = [
+    { label: "Previous week", week: week - 1, size: dataPrev },
+    { label: "Current week", week, size: data },
+    { label: "Next week", week: week + 1, size: dataNext },
+  ];
 
   return (
     <section
@@ -27,96 +29,50 @@ export const BabySize: React.FC<BabySizeProps> = ({ week }) => {
     >
       <h2
         id="baby-size-title"
-        className="text-2xl font-semibold font-display mb-3 text-center"
+        className="text-lg font-semibold font-display mb-3 text-center text-muted"
       >
-        Baby Size at Week {week}
+        Baby Size <br />{" "}
+        <span id="baby-size-days" className="text-2xl text-ink">
+          {week} weeks {days} {days === 1 ? "day" : "days"}
+        </span>
       </h2>
 
-      <div className="flex flex-col gap-4 items-center justify-between">
+      <div className="grid md:grid-cols-2 gap-4 place-items-center font-display">
         <p
-          className="text-lg font-semibold font-display flex items-end gap-2"
-          aria-label={`Baby length is ${data.length_cm} centimeters`}
+          className="w-full rounded-xl border p-4 flex flex-col items-center bg-canvas"
+          aria-label={`Baby length is ${estimate.length_cm} centimeters`}
         >
-          {dataPrev && (
-            <span className="bg-linear-to-r from-muted/50 to-muted bg-clip-text text-transparent">
-              {dataPrev.length_cm} cm
-            </span>
-          )}
-          {dataPrev && <ChevronRightIcon className="size-5 text-muted my-1" />}
-          <span className="text-center">
-            <span className="font-display text-muted font-medium text-base">
-              Length
-            </span>
-            <br />
-            <span className="text-xl">{data.length_cm} cm</span>
-          </span>
-
-          {dataNext && <ChevronRightIcon className="size-5 text-muted my-1" />}
-          {dataNext && (
-            <span className="bg-linear-to-r to-muted/50 from-muted bg-clip-text text-transparent">
-              {dataNext.length_cm} cm
-            </span>
-          )}
+          <span className="block text-muted font-medium">Length</span>
+          <span className="text-2xl font-bold">{estimate.length_cm} cm</span>
         </p>
-
         <p
-          className="text-lg font-semibold font-display flex items-end gap-2"
-          aria-label={`Baby weight is ${data.weight_g} grams`}
+          className="w-full rounded-xl border p-4 flex flex-col items-center bg-canvas"
+          aria-label={`Baby weight is ${estimate.weight_g} grams`}
         >
-          {dataPrev && (
-            <span className="bg-linear-to-r from-muted/50 to-muted bg-clip-text text-transparent">
-              {dataPrev.weight_g} g
-            </span>
-          )}
-          {dataPrev && <ChevronRightIcon className="size-5 text-muted my-1" />}
-          <span className="text-center">
-            <span className="font-display text-muted font-medium text-base">
-              Weight
-            </span>
-            <br />
-            <span className="text-xl">{data.weight_g} g</span>
-          </span>
-          {dataNext && <ChevronRightIcon className="size-5 text-muted my-1" />}
-          {dataNext && (
-            <span className="bg-linear-to-r to-muted/50 from-muted bg-clip-text text-transparent">
-              {dataNext.weight_g} g
-            </span>
-          )}
+          <span className="block text-muted font-medium">Weight</span>
+          <span className="text-2xl font-bold">{estimate.weight_g} g</span>
         </p>
-
-        <p
-          className="text-xs font-semibold font-display flex items-end gap-2"
+        <div
+          className="w-full h-full rounded-xl border p-4 flex flex-col items-center justify-between bg-canvas"
           aria-label={`Development description: ${data.description}`}
         >
-          {dataPrev && (
-            <span className="hidden sm:block bg-linear-to-r from-muted/50 to-muted bg-clip-text text-transparent my-1.5">
-              {dataPrev.description}
-            </span>
-          )}
-          {dataPrev && (
-            <ChevronRightIcon className="hidden sm:block size-5 text-muted my-1" />
-          )}
-          <span className="text-center">
-            <span className="font-display text-muted font-medium text-sm">
-              Development
-            </span>
-            <br />
-            <span className="text-lg">{data.description}</span>
-          </span>
-          {dataNext && (
-            <ChevronRightIcon className="hidden sm:block size-5 text-muted my-1" />
-          )}
-          {dataNext && (
-            <span className="hidden sm:block bg-linear-to-r to-muted/50 from-muted bg-clip-text text-transparent my-1.5">
-              {dataNext.description}
-            </span>
-          )}
-        </p>
-
-        <div className="flex flex-col justify-center items-center">
-          <p className="font-display text-muted font-medium text-base">
-            Size Comparison
+          <span className="block text-muted mb-2">Development</span>
+          <p className="flex flex-col items-center">
+            {dataPrev && (
+              <span className="text-base font-semibold bg-linear-to-t to-muted/50 from-ink bg-clip-text text-transparent">
+                {dataPrev?.description}
+              </span>
+            )}
+            <span className="text-lg font-semibold">{data.description}</span>
+            {dataNext && (
+              <span className="text-base font-semibold bg-linear-to-b to-muted/50 from-ink bg-clip-text text-transparent">
+                {dataNext?.description}
+              </span>
+            )}
           </p>
+        </div>
+        <div className="w-full h-full rounded-xl border p-4 flex flex-col items-center justify-between bg-canvas gap-3">
+          <p className="text-muted font-medium">Size Comparison</p>
           <Image
             src={iconSrc}
             alt={data.comparison}
@@ -125,35 +81,67 @@ export const BabySize: React.FC<BabySizeProps> = ({ week }) => {
             height={64}
           />
           <p
-            className="text-lg font-semibold font-display flex items-end gap-2"
+            className="font-display text-lg font-semibold flex flex-col items-center"
             aria-label={`Baby is about the size of a ${data.comparison}`}
           >
-            {dataPrev && (
-              <span className="hidden sm:block bg-linear-to-r from-muted/50 to-muted bg-clip-text text-transparent">
-                {dataPrev.comparison}
-              </span>
-            )}
-            {dataPrev && (
-              <ChevronRightIcon className="hidden sm:block size-5 text-muted my-1" />
-            )}
-            <span className="text-lg">{data.comparison}</span>
+            <span>{data.comparison}</span>
             {dataNext && (
-              <ChevronRightIcon className="hidden sm:block size-5 text-muted my-1" />
-            )}
-            {dataNext && (
-              <span className="hidden sm:block bg-linear-to-r to-muted/50 from-muted bg-clip-text text-transparent">
-                {dataNext.comparison}
+              <span className="text-base font-semibold bg-linear-to-b to-muted/50 from-ink bg-clip-text text-transparent">
+                {dataNext?.comparison}
               </span>
             )}
           </p>
         </div>
       </div>
 
-      <p
-        className="mt-4 text-sm text-muted leading-relaxed"
-        aria-label="Medical disclaimer"
-      >
-        Fetal size values are based on{" "}
+      <div className="mt-5 overflow-x-auto">
+        <table className="font-display w-full text-sm text-center">
+          <caption className="mb-2 text-lg underline underline-offset-4 font-semibold">
+            Weekly Size Reference
+          </caption>
+          <thead>
+            <tr className="border-b text-muted">
+              <th scope="col" className="py-2 pr-3">
+                Period
+              </th>
+              <th scope="col" className="py-2 pr-3">
+                Age
+              </th>
+              <th scope="col" className="py-2 pr-3">
+                Length
+              </th>
+              <th scope="col" className="py-2">
+                Weight
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(
+              (row) =>
+                row.size && (
+                  <tr
+                    key={row.week}
+                    className={`border-b last:border-b-0 ${row.week === week ? "font-semibold" : "text-muted"}`}
+                  >
+                    <th scope="row" className="py-2 pr-3">
+                      {row.label}
+                    </th>
+                    <td className="py-2 pr-3 whitespace-nowrap">
+                      Week {row.week}
+                    </td>
+                    <td className="py-2 pr-3">{row.size.length_cm} cm</td>
+                    <td className="py-2">{row.size.weight_g} g</td>
+                  </tr>
+                ),
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-4 text-sm text-muted leading-relaxed">
+        Daily sizes are interpolated estimates from weekly reference values. At
+        week 40, the last available weekly value is shown. Fetal size values are
+        based on{" "}
         <a
           href="https://obgyn.onlinelibrary.wiley.com/doi/full/10.1002/uog.17347"
           className="text-ink underline hover:text-sky-500 transition-all"
@@ -165,11 +153,10 @@ export const BabySize: React.FC<BabySizeProps> = ({ week }) => {
         growth charts.
         <br />
         Every pregnancy is unique, and actual fetal size may differ
-        significantly. This information is for general visual cue to help
-        illustrate fetal growth. It is not a substitute for professional medical
-        advice, diagnosis, or ultrasound evaluation. For any concerns about
-        fetal growth or pregnancy health, please consult your midwife, GP, or
-        obstetrician.
+        significantly. This information is a general visual guide to fetal
+        growth. It is not a substitute for professional medical advice,
+        diagnosis, or ultrasound evaluation. For any concerns about fetal growth
+        or pregnancy health, please consult your midwife, GP, or obstetrician.
       </p>
     </section>
   );
