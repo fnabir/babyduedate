@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Cookies from "js-cookie";
 import { AnimatePresence, motion } from "framer-motion";
 import { METHODS } from "@/libs/methods";
 import { formattedDate, todayUTC } from "@/libs/utils";
@@ -91,7 +90,8 @@ export default function Calculator() {
   }, [dispatch]);
 
   useEffect(() => {
-    const rememberMeCookie = Cookies.get(CALCULATOR_REMEMBER_ME_KEY) === "true";
+    const rememberMeCookie =
+      localStorage.getItem(CALCULATOR_REMEMBER_ME_KEY) === "true";
 
     if (!rememberMeCookie) {
       setTimeout(() => {
@@ -101,9 +101,9 @@ export default function Calculator() {
       return;
     }
 
-    const cookieMethod = Cookies.get(CALCULATOR_METHOD_KEY);
-    const cookieDate = Cookies.get(CALCULATOR_DATE_KEY) ?? "";
-    const cookieCycle = Number(Cookies.get(CALCULATOR_CYCLE_KEY));
+    const cookieMethod = localStorage.getItem(CALCULATOR_METHOD_KEY) ?? undefined;
+    const cookieDate = localStorage.getItem(CALCULATOR_DATE_KEY) ?? "";
+    const cookieCycle = Number(localStorage.getItem(CALCULATOR_CYCLE_KEY));
 
     if (isMethod(cookieMethod) && cookieDate && Number.isFinite(cookieCycle)) {
       dispatch(
@@ -148,17 +148,17 @@ export default function Calculator() {
     }
 
     if (rememberMe) {
-      Cookies.set(CALCULATOR_REMEMBER_ME_KEY, "true");
-      Cookies.set(CALCULATOR_METHOD_KEY, method);
-      Cookies.set(CALCULATOR_DATE_KEY, date);
-      Cookies.set(CALCULATOR_CYCLE_KEY, String(cycle));
+      localStorage.setItem(CALCULATOR_REMEMBER_ME_KEY, "true");
+      localStorage.setItem(CALCULATOR_METHOD_KEY, method);
+      localStorage.setItem(CALCULATOR_DATE_KEY, date);
+      localStorage.setItem(CALCULATOR_CYCLE_KEY, String(cycle));
       return;
     }
 
-    Cookies.remove(CALCULATOR_REMEMBER_ME_KEY);
-    Cookies.remove(CALCULATOR_METHOD_KEY);
-    Cookies.remove(CALCULATOR_DATE_KEY);
-    Cookies.remove(CALCULATOR_CYCLE_KEY);
+    localStorage.removeItem(CALCULATOR_REMEMBER_ME_KEY);
+    localStorage.removeItem(CALCULATOR_METHOD_KEY);
+    localStorage.removeItem(CALCULATOR_DATE_KEY);
+    localStorage.removeItem(CALCULATOR_CYCLE_KEY);
   }, [cookiesReady, rememberMe, method, date, cycle]);
 
   return (
