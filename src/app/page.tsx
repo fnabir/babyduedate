@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Calculator from "@/components/Calculator";
 import ResultAndFacts from "@/components/ResultAndFacts";
 import Footer from "@/components/Footer";
+import InstallPrompt from "@/components/InstallPrompt";
 
 export default function Home() {
   return (
@@ -9,6 +10,7 @@ export default function Home() {
       <Header />
       <Calculator />
       <ResultAndFacts />
+      <InstallPrompt />
       <Footer />
     </main>
   );
